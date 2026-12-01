@@ -151,9 +151,3 @@ real rounds from this report and from the Week 11 tests. Times are in UTC+7.
 ![Stake invoice with QR code](evidence/screenshots/03-stake-invoice-qr.png)
 
 ---
-
-## 7. Not Yet Done
-
-- Neon's confirmation of the project scope.
-- Paying the stake from a Fiber node outside this lab. The UI accepts any node with a route to the server node, but
-  only the lab's demo player node was used.
