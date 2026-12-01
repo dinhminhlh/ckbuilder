@@ -15,11 +15,17 @@ export class FakeServerNode implements FiberRpc {
   tlcs: { payment_hash: string; amount: string; expiry: string; status: unknown }[] = [];
   /** Next send_payment: "ok" creates an Inflight session; "transport" creates it but loses the answer; "refuse" creates nothing. */
   sendMode: "ok" | "transport" | "refuse" = "ok";
+  /** The server's spendable balance in its one channel (shannons). */
+  localBalance = 100n * 100_000_000n;
   /** When set, an Inflight payment reaches this status the next time get_payment reads it. */
   autoComplete?: "Success" | "Failed";
 
+  /** Simulates the node being down: every call fails like a refused connection. */
+  offline = false;
+
   async request<M extends keyof FiberRpcCalls>(method: M, ...params: FiberRpcParams<M>): Promise<FiberRpcResult<M>> {
     const p = params[0] as Record<string, any>;
+    if (this.offline) throw new FiberRpcTransportError(method, "network", "connect ECONNREFUSED 127.0.0.1:8237");
     this.calls.push({ method, params: p });
     return this.handle(method, p) as FiberRpcResult<M>;
   }
@@ -37,6 +43,8 @@ export class FakeServerNode implements FiberRpc {
         if (!inv) throw new FiberRpcError(method, -32000, "invoice not found");
         return { invoice_address: inv.address, invoice: this.invoice(p.payment_hash, inv.amount), status: inv.status };
       }
+      case "node_info":
+        return { version: "0.9.1", pubkey: "02server", chain_hash: "0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606" };
       case "list_channels":
         return { channels: [this.channel()] };
       case "settle_invoice": {
@@ -86,7 +94,7 @@ export class FakeServerNode implements FiberRpc {
       channel_id: "0xchannel",
       pubkey: "02player",
       state: { state_name: "ChannelReady" },
-      local_balance: "0x0",
+      local_balance: `0x${this.localBalance.toString(16)}`,
       remote_balance: "0x0",
       pending_tlcs: this.tlcs.map((t) => ({ ...t, forwarding_channel_id: null })),
     };
@@ -102,6 +110,11 @@ export class FakeServerNode implements FiberRpc {
   /** The held TLC times out but fnn leaves the invoice Received (the v0.9.1 gotcha). */
   dropTlc(paymentHash: string) {
     this.tlcs = this.tlcs.filter((t) => t.payment_hash !== paymentHash);
+  }
+
+  /** The stake invoice's expiry passes with nobody paying. */
+  expireInvoice(paymentHash: string) {
+    this.invoices.get(paymentHash)!.status = "Expired";
   }
 
   addPlayerInvoice(invoice: string, paymentHash: string, amount: bigint, currency = "Fibt") {

@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-11-24T14:45:43+00:00",
+  "request": "GET /api/rounds/round-20261124T144543-f77127",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "response": {
+    "id": "round-20261124T144543-f77127",
+    "createdAt": "2026-11-24T14:45:43.210Z",
+    "phase": "awaiting_move",
+    "stake": {
+      "status": "held",
+      "amountCKB": "1",
+      "paymentHash": "0xf771277860e7537cfce57ee46c52789b8d05b18f2c30534733d2ceeec6c6100a",
+      "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vk60tvlxw8c26gcqmy0xpzpexfkj9na70enwcxa9wwepplq44m0udxxv745jf70dqafpypuupqjwxvxq20ttzr2tds4e5fuqy2r6lfekh5aznhf6l07kx8ndrc9vw4eu3ld0c5pkrg8hz354ac5pp06qd0gfa5zhjsaxlcmr8xrsfc4ulan35wae7p2swa94f2tcfapd4kjxtxxs2vrxef6kvcfdgl9vz9cmp3x25pxj8l3df8807anmr4yuxjm3mvtekl5zgp9sptsq9n5lw0ar4fn7srg87t9revjqdr7w32hepp9qfqy692evwpkqmpmr4dzyfw4ldr40nu6zjg870f79r7ma5gqmyumwahp9lpn0u0y7u9cqnhw0x2",
+      "heldAt": "2026-11-24T14:45:43.719Z",
+      "moveDeadline": "2026-11-24T14:55:43.719Z",
+      "heldTlcExpiresAt": "2026-11-25T04:45:43.559Z",
+      "resolvedAt": null
+    },
+    "playerMove": null,
+    "playedAt": null,
+    "outcome": null,
+    "payouts": [],
+    "reveal": null
+  }
+}

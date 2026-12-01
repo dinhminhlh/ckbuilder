@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-11-24T14:46:00+00:00",
+  "request": "GET /api/info",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "response": {
+    "game": {
+      "network": "CKB Testnet",
+      "currency": "Fibt",
+      "fiberVersion": "0.9.1",
+      "stakeCKB": "1",
+      "winningsCKB": "1",
+      "moveTimeoutSeconds": 600,
+      "maxOpenRounds": 3,
+      "demoPlayer": true
+    },
+    "serverNode": {
+      "online": true,
+      "pubkey": "02881631c58f6950f2802dbbf1e1e9cac39c0a99484606bfd27463c09769654f0d",
+      "readyChannels": 1,
+      "spendableCKB": "402.4",
+      "receivableCKB": "399.6"
+    }
+  }
+}

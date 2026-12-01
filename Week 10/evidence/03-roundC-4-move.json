@@ -1,0 +1,29 @@
+{
+  "capturedAt": "2026-11-24T14:45:23+00:00",
+  "request": "POST /api/rounds/round-20261124T144522-fe9f46/move {move:scissors}",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "response": {
+    "id": "round-20261124T144522-fe9f46",
+    "createdAt": "2026-11-24T14:45:22.455Z",
+    "phase": "awaiting_winnings_invoice",
+    "stake": {
+      "status": "refunded",
+      "amountCKB": "1",
+      "paymentHash": "0xfe9f46aa8ea49ea8ccd8bd62412356106b666ede71bb64f37fb054c462721b7d",
+      "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkcxt97js9y53pnnmsvxzhvt6906yu9skzg7q8utvr6hc5cxmk25j6snq65v2yndxs64w0g9pjn6lckyau3earkydr50t5xqgr9ptkwh6dq273c9365d5f8vgqvsa56898h9dwf79e40c8l4pxamumymjmwnhk2zvflyh9x85ezyne6kuyzsd4vfhf7kcn3zaehy368a82d9fm9gmtsepsyz6g3h05j2uzrfprc0zqnqzps6zdz50kp9580j48872x9v55lf9uzmq3vp72hgjah06h9tmm280escvhtfxd3p0pzlq67dyhccn84qv639z3cf0gyse75xtrqtp68zvqw5e3lhvu03l6u6864ndwec0v2fw75zgqstc2em",
+      "heldAt": "2026-11-24T14:45:22.926Z",
+      "moveDeadline": null,
+      "heldTlcExpiresAt": "2026-11-25T08:45:22.761Z",
+      "resolvedAt": "2026-11-24T14:45:23.255Z"
+    },
+    "playerMove": "scissors",
+    "playedAt": "2026-11-24T14:45:23.237Z",
+    "outcome": "win",
+    "payouts": [],
+    "reveal": {
+      "preimage": "0x026739a4b4f91266613f9136fb6a80c6332eaa14593e420b0d57039963130b25",
+      "serverMove": "paper"
+    },
+    "resolveError": null
+  }
+}

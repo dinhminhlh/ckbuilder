@@ -34,6 +34,18 @@ export const GAME = {
   /** Two nodes on one direct channel: no routing fee. */
   maxRoutingFee: 0n,
   rpcTimeoutMs: 15_000,
+  /** A held stake with no move after this long is refunded by the sweeper. */
+  moveTimeoutMs: 10 * MINUTE,
+  /** Rounds not yet finished at the same time: each one may need the winnings, so this bounds the liquidity at risk. */
+  maxOpenRounds: 3,
+  /** How often the API server sweeps unfinished rounds (also once at start-up). */
+  sweepIntervalMs: 30_000,
+} as const;
+
+/** The game API: loopback only, like the nodes. */
+export const API = {
+  host: "127.0.0.1",
+  port: 3010,
 } as const;
 
 export const CHANNEL = {

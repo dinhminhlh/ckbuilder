@@ -1,6 +1,6 @@
 {
   "name": "fiber-rps",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Rock-paper-scissors over Fiber: the server commits its move in a hold invoice; stake settled, refunded or paid out. CKB Testnet only.",
   "type": "module",
@@ -8,16 +8,30 @@
     "node": ">=20.18.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/units.test.ts tests/arena.test.ts",
-    "rps": "tsx src/cli.ts"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
+    "test": "tsx --test tests/units.test.ts tests/arena.test.ts tests/api.test.ts",
+    "rps": "tsx src/cli.ts",
+    "api": "tsx src/server/main.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:web": "vite build --config web/vite.config.ts",
+    "start": "npm run build:web && npm run api"
   },
   "dependencies": {
+    "@ckb-ccc/connector-react": "^2.3.1",
+    "@ckb-ccc/core": "^1.24.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vite": "^6.4.6"
   }
 }

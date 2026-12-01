@@ -7,6 +7,7 @@ import { ckb, formatCkb } from "./game/amounts";
 import { GAME, NODES } from "./game/config";
 import { Lab } from "./game/lab";
 import { DemoPlayer } from "./game/player";
+import { phaseOf } from "./game/phase";
 import { parseMove, randomMove, verifyReveal } from "./game/rps";
 import { JsonStore, withLock, type Round } from "./game/store";
 
@@ -36,6 +37,8 @@ const USAGE = `Fiber RPS: rock-paper-scissors over Fiber (CKB Testnet only)
   round:recheck-payout [round]    re-read unresolved winnings, sends nothing
   round:reveal [round]            the preimage; the player checks the server's move
   round:show [round]              the saved round (no secrets)
+  sweep                           finish abandoned rounds now (the API does this every 30 s)
+  api                             (use npm run api) the game API and web UI on 127.0.0.1:3010
 
 Options: --save <file.json>  also write the result, with a timestamp, as evidence.
 [round] defaults to the latest round.`;
@@ -48,12 +51,14 @@ const pickRound = (id?: string): string => {
 
 const describeRound = (round: Round) => ({
   id: round.id,
+  phase: phaseOf(round),
   createdAt: round.createdAt,
   stake: {
     status: round.stake.status,
     amountCKB: formatCkb(BigInt(round.stake.amount)),
     paymentHash: round.stake.paymentHash,
     invoice: round.stake.invoice,
+    heldAt: round.stake.heldAt ?? null,
     heldTlcExpiresAt: round.stake.heldTlcExpiry ? new Date(Number(round.stake.heldTlcExpiry)).toISOString() : null,
     settleAttemptedAt: round.stake.settleAttemptedAt ?? null,
     cancelAttemptedAt: round.stake.cancelAttemptedAt ?? null,
@@ -123,6 +128,8 @@ async function run(command: string, args: string[]): Promise<unknown> {
       const checkedByPlayer = verifyReveal(revealed.paymentHash, revealed.preimage);
       return { ...revealed, playerCheck: { hashMatches: true, serverMoveFromPreimage: checkedByPlayer } };
     }
+    case "sweep":
+      return arena.sweep();
     case "round:show":
       return describeRound(arena.round(pickRound(args[0])));
     default:

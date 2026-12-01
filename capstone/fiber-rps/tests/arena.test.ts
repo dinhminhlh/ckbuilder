@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Arena, ArenaError } from "../src/game/arena";
 import { GAME } from "../src/game/config";
 import { sha256Hash } from "../src/game/preimage";
+import { phaseOf } from "../src/game/phase";
 import { moveFromPreimage, verifyReveal, type Move } from "../src/game/rps";
 import { FakeServerNode, memoryStore } from "./fake-fiber";
 
@@ -25,6 +26,17 @@ function setup(serverMove: Move = "rock") {
     pickServerMove: () => serverMove,
   });
   return { node, store, arena };
+}
+
+/** Like `held`, with a clock the test moves forward. */
+async function heldWithClock(serverMove: Move = "rock") {
+  const node = new FakeServerNode();
+  const store = memoryStore();
+  let now = NOW;
+  const arena = new Arena({ server: node, ...store, now: () => now, sleep: async (ms) => void (now += ms), pollTimeoutMs: 5_000, pickServerMove: () => serverMove });
+  const round = await arena.createRound();
+  node.holdTlc(round.stake.paymentHash, NOW + 6 * HOUR);
+  return { node, store, arena, round, clock: { advance: (ms: number) => void (now += ms) } };
 }
 
 /** A round whose stake is paid and held. */
@@ -99,15 +111,19 @@ describe("resolving a round", () => {
   it("win: refunds the stake, then pays the winnings once", async () => {
     const { node, arena, round } = await held("scissors");
     assert.equal((await arena.play(round.id, "rock")).outcome, "win");
-    await assert.rejects(arena.resolve(round.id), /needs the player's invoice/);
-    assert.equal(node.count("cancel_invoice"), 0, "nothing is done without the invoice");
+    const waiting = await arena.resolve(round.id);
+    assert.equal(waiting.stake.status, "refunded", "the stake goes back even before the player gives an invoice");
+    assert.equal(phaseOf(waiting), "awaiting_winnings_invoice");
+    assert.equal(node.count("send_payment"), 0);
 
     node.addPlayerInvoice("fibt-win", hash(1), GAME.winnings);
     node.autoComplete = "Success";
     const resolved = await arena.resolve(round.id, "fibt-win");
     assert.equal(resolved.stake.status, "refunded");
     assert.equal(resolved.payouts[0].status, "paid");
+    assert.equal(phaseOf(resolved), "finished");
     assert.equal(node.count("settle_invoice"), 0);
+    assert.equal(node.count("cancel_invoice"), 1);
 
     node.addPlayerInvoice("fibt-win-2", hash(2), GAME.winnings);
     await arena.resolve(round.id, "fibt-win-2");
@@ -171,5 +187,106 @@ describe("resolving a round", () => {
     const error = await arena.voidRound(round.id).catch((e: unknown) => e);
     assert.ok(error instanceof ArenaError);
     assert.equal(node.count("cancel_invoice"), 0);
+  });
+});
+
+describe("opening rounds", () => {
+  it("refuses a round the server could not pay winnings for", async () => {
+    const { node, arena } = setup();
+    node.localBalance = GAME.winnings - 1n;
+    await assert.rejects(arena.createRound(), (e: unknown) => e instanceof ArenaError && e.code === "liquidity");
+    assert.equal(node.count("new_invoice"), 0);
+  });
+
+  it("counts winnings that open rounds may still need", async () => {
+    const { node, arena } = setup();
+    node.localBalance = 2n * GAME.winnings;
+    await arena.createRound();
+    await arena.createRound();
+    await assert.rejects(arena.createRound(), /may owe/);
+  });
+
+  it("limits how many rounds are open at once", async () => {
+    const { arena } = setup();
+    for (let i = 0; i < GAME.maxOpenRounds; i++) await arena.createRound();
+    await assert.rejects(arena.createRound(), (e: unknown) => e instanceof ArenaError && e.code === "busy");
+  });
+});
+
+describe("sweeping unfinished rounds", () => {
+  it("refunds a held stake when the player does not move in time", async () => {
+    const { node, arena, round, clock } = await heldWithClock();
+    await arena.sweep();
+    assert.equal(arena.round(round.id).stake.status, "held", "still within the move time");
+    clock.advance(GAME.moveTimeoutMs);
+    const actions = await arena.sweep();
+    assert.equal(actions[0].action, "voided");
+    assert.equal(phaseOf(arena.round(round.id)), "voided");
+    assert.equal(node.count("settle_invoice"), 0);
+  });
+
+  it("marks an unpaid stake expired and leaves it alone", async () => {
+    const { node, arena } = setup();
+    const round = await arena.createRound();
+    node.expireInvoice(round.stake.paymentHash);
+    await arena.sweep();
+    assert.equal(phaseOf(arena.round(round.id)), "expired");
+    assert.deepEqual(await arena.sweep(), [], "a closed round is not touched again");
+  });
+
+  it("cancels an unpaid stake invoice that fnn still reads Open after its expiry", async () => {
+    const node = new FakeServerNode();
+    const store = memoryStore();
+    let now = NOW;
+    const arena = new Arena({ server: node, ...store, now: () => now, sleep: async () => {}, pollTimeoutMs: 0 });
+    const round = await arena.createRound();
+    now += GAME.entryInvoiceExpirySeconds * 1000;
+    await arena.sweep();
+    assert.equal(node.count("cancel_invoice"), 0, "within the grace period nothing is cancelled");
+    now += 2 * 60_000;
+    const actions = await arena.sweep();
+    assert.equal(actions[0].action, "voided");
+    assert.equal(node.count("cancel_invoice"), 1);
+    assert.equal(phaseOf(arena.round(round.id)), "expired");
+  });
+
+  it("finishes a played round after a restart (the move was saved, the settle never ran)", async () => {
+    const { node, store, round } = await held("rock");
+    const first = new Arena({ server: node, ...store, now: () => NOW, sleep: async () => {}, pickServerMove: () => "rock" });
+    await first.play(round.id, "scissors"); // the server stops here
+    const restarted = new Arena({ server: node, ...store, now: () => NOW, sleep: async () => {} });
+    const actions = await restarted.sweep();
+    assert.equal(actions[0].action, "resolved");
+    assert.equal(restarted.round(round.id).stake.status, "settled");
+  });
+
+  it("refunds a won stake and rechecks unresolved winnings, but never sends winnings itself", async () => {
+    const { node, arena, round } = await held("paper");
+    await arena.play(round.id, "scissors");
+    await arena.sweep();
+    assert.equal(phaseOf(arena.round(round.id)), "awaiting_winnings_invoice");
+    node.sendMode = "transport";
+    node.addPlayerInvoice("fibt-win", hash(9), GAME.winnings);
+    await arena.resolve(round.id, "fibt-win");
+    assert.equal(phaseOf(arena.round(round.id)), "paying_winnings");
+    node.finishPayment(hash(9), "Success");
+    const actions = await arena.sweep();
+    assert.equal(actions[0].action, "payout_rechecked");
+    assert.equal(phaseOf(arena.round(round.id)), "finished");
+    assert.equal(node.count("send_payment"), 1);
+  });
+
+  it("voids a round whose TLC vanished before a move, and reports one it cannot settle", async () => {
+    const a = await held();
+    a.node.dropTlc(a.round.stake.paymentHash);
+    await a.arena.sweep();
+    assert.equal(phaseOf(a.arena.round(a.round.id)), "voided");
+
+    const b = await held("paper");
+    await b.arena.play(b.round.id, "rock");
+    b.node.dropTlc(b.round.stake.paymentHash);
+    await b.arena.sweep();
+    assert.equal(phaseOf(b.arena.round(b.round.id)), "needs_attention");
+    assert.equal(b.node.count("settle_invoice"), 0);
   });
 });

@@ -1,12 +1,14 @@
 import type { FiberRpc } from "../vendor/ckbolt/fiber-rpc.schemas";
-import { FIBER_RPC_ERROR_PATTERN, FIBER_RPC_METHOD } from "../vendor/ckbolt/fiber-rpc.constants";
+import { FIBER_CHANNEL_READY_STATE, FIBER_RPC_ERROR_PATTERN, FIBER_RPC_METHOD } from "../vendor/ckbolt/fiber-rpc.constants";
 import { FiberRpcError, FiberRpcTransportError, isFiberRpcErrorMatching } from "../vendor/ckbolt/fiber-rpc.errors";
 import { fromHex, toHex } from "./amounts";
 import { GAME, TESTNET_CURRENCY } from "./config";
 import { canAcceptMove, canRefund, canSettle, classifyEntry, findHeldTlc, isFinal } from "./entry";
+import { isClosed, mayOweWinnings, phaseOf } from "./phase";
 import { sha256Hash } from "./preimage";
 import { moveFromPreimage, outcome, preimageForMove, randomMove, type Move } from "./rps";
 import type { ArenaState, Payout, Round, StakeStatus } from "./store";
+import type { PlayerSignature } from "./wallet";
 
 export interface ArenaDeps {
   /** The game server's Fiber node. */
@@ -22,8 +24,24 @@ export interface ArenaDeps {
   game?: Partial<typeof GAME>;
 }
 
+/** `code` lets the API pick an HTTP status: a rule the caller broke, a busy server, or missing liquidity. */
 export class ArenaError extends Error {
   override name = "ArenaError";
+  constructor(
+    message: string,
+    readonly code: "rule" | "not_found" | "busy" | "liquidity" = "rule",
+  ) {
+    super(message);
+  }
+}
+
+/** How long past its expiry an unpaid stake invoice may still read Open before the sweeper cancels it. */
+const UNPAID_GRACE_MS = 2 * 60_000;
+
+export interface SweepAction {
+  roundId: string;
+  action: "voided" | "resolved" | "payout_rechecked" | "refreshed" | "error";
+  detail: string;
 }
 
 /**
@@ -53,6 +71,7 @@ export class Arena {
 
   /** Commits the server's move and opens a hold invoice for the stake. The preimage is saved before the invoice exists. */
   async createRound(): Promise<Round> {
+    await this.checkCanOpenRound();
     const preimage = preimageForMove(this.pickServerMove());
     const paymentHash = sha256Hash(preimage);
     const id = `round-${new Date(this.now()).toISOString().replace(/[-:]/g, "").slice(0, 15)}-${paymentHash.slice(2, 8)}`;
@@ -90,6 +109,26 @@ export class Arena {
     return round;
   }
 
+  /**
+   * Refuses a new round when too many are unfinished, or when the server could not pay the winnings of every round
+   * that may still win, including the new one.
+   */
+  async checkCanOpenRound(): Promise<{ spendable: bigint; owed: bigint }> {
+    const open = this.deps.load().rounds.filter((r) => !isClosed(phaseOf(r)));
+    if (open.length >= this.game.maxOpenRounds) {
+      throw new ArenaError(`${open.length} rounds are still open (limit ${this.game.maxOpenRounds}). Finish them first.`, "busy");
+    }
+    const { channels } = await this.deps.server.request(FIBER_RPC_METHOD.LIST_CHANNELS, {});
+    const spendable = channels
+      .filter((c) => c.state.state_name === FIBER_CHANNEL_READY_STATE)
+      .reduce((sum, c) => sum + fromHex(c.local_balance), 0n);
+    const owed = BigInt(open.filter(mayOweWinnings).length + 1) * this.game.winnings;
+    if (spendable < owed) {
+      throw new ArenaError(`The server can spend ${spendable} shannons in its channels but may owe ${owed} in winnings. No new round.`, "liquidity");
+    }
+    return { spendable, owed };
+  }
+
   /** Re-reads the stake invoice and the held TLC from the server node. */
   async refreshStake(roundId: string): Promise<Round> {
     const round = this.round(roundId);
@@ -105,6 +144,8 @@ export class Arena {
     return this.update(roundId, (r) => {
       r.stake.status = status;
       if (tlc) r.stake.heldTlcExpiry = fromHex(tlc.expiry).toString();
+      // tlc_missing also means the invoice reached Received: the player did pay.
+      if ((status === "held" || status === "held_expiring" || status === "tlc_missing") && !r.stake.heldAt) r.stake.heldAt = new Date(this.now()).toISOString();
       if (isFinal(status) && !r.stake.resolvedAt) r.stake.resolvedAt = new Date(this.now()).toISOString();
     });
   }
@@ -112,7 +153,7 @@ export class Arena {
   /* ---------------------------------------------------------------------------------------------------- Play */
 
   /** Takes the player's one move, once the stake is held, and decides the round against the committed move. */
-  async play(roundId: string, move: Move): Promise<Round> {
+  async play(roundId: string, move: Move, signedBy?: PlayerSignature): Promise<Round> {
     const round = await this.refreshStake(roundId);
     if (round.playerMove) throw new ArenaError(`This round already has the move ${round.playerMove}.`);
     if (!canAcceptMove(round.stake.status)) throw new ArenaError(`No move while the stake is ${round.stake.status}.`);
@@ -120,24 +161,24 @@ export class Arena {
     return this.update(roundId, (r) => {
       r.playerMove = move;
       r.playedAt = new Date(this.now()).toISOString();
+      if (signedBy) r.playerSignature = signedBy;
       r.outcome = outcome(move, serverMove);
     });
   }
 
   /**
-   * Carries out the decided round: settle on a loss, refund on a draw, refund and pay `winnerInvoice` on a win.
+   * Carries out the decided round: settle on a loss, refund on a draw, refund and pay `winnerInvoice` on a win. A won
+   * round without an invoice is refunded now and paid when `resolve` runs again with one.
    * Safe to run again: each step checks what is already done.
    */
   async resolve(roundId: string, winnerInvoice?: string): Promise<Round> {
     const round = this.round(roundId);
     if (!round.outcome) throw new ArenaError("The player has not played yet. Play, or void the round.");
     if (round.outcome === "lose") return this.settleStake(roundId);
-    if (round.outcome === "win" && !winnerInvoice && !this.hasActivePayout(round)) {
-      throw new ArenaError("A won round needs the player's invoice for the winnings.");
-    }
+    // Draw or win: the stake goes back first, so it is never left to expire while the winnings wait for an invoice.
     const refunded = await this.refundStake(roundId);
-    if (round.outcome === "draw") return refunded;
-    if (!this.hasActivePayout(refunded)) await this.payWinnings(roundId, winnerInvoice!);
+    if (round.outcome === "draw" || this.hasActivePayout(refunded) || !winnerInvoice) return refunded;
+    await this.payWinnings(roundId, winnerInvoice);
     return this.round(roundId);
   }
 
@@ -284,11 +325,56 @@ export class Arena {
     }
   }
 
+  /* --------------------------------------------------------------------------------------------------- Sweep */
+
+  /**
+   * Moves every unfinished round on without the player: refunds a stake that waited too long for a move (or is about
+   * to expire), finishes a played round whose settle or refund did not complete (for example after a server restart),
+   * and re-reads unresolved winnings. It never sends winnings by itself. Each round's error is reported, not thrown.
+   */
+  async sweep(): Promise<SweepAction[]> {
+    const actions: SweepAction[] = [];
+    for (const saved of this.deps.load().rounds) {
+      if (isClosed(phaseOf(saved))) continue;
+      try {
+        const round = await this.refreshStake(saved.id);
+        const phase = phaseOf(round);
+        if (!round.playerMove) {
+          const waited = round.stake.heldAt ? this.now() - Date.parse(round.stake.heldAt) : 0;
+          const late = round.stake.status === "held" && waited >= this.game.moveTimeoutMs;
+          const unpaidPastExpiry =
+            round.stake.status === "awaiting_payment" &&
+            this.now() - Date.parse(round.createdAt) >= this.game.entryInvoiceExpirySeconds * 1000 + UNPAID_GRACE_MS;
+          if (unpaidPastExpiry) {
+            // If fnn still reads the invoice Open after its expiry, cancel it so no late payment can arrive.
+            await this.voidRound(round.id);
+            actions.push({ roundId: round.id, action: "voided", detail: "stake invoice expired unpaid: cancelled" });
+          } else if (late || round.stake.status === "held_expiring" || round.stake.status === "tlc_missing") {
+            const reason = late ? "no move within the time limit" : `stake ${round.stake.status}`;
+            await this.voidRound(round.id);
+            actions.push({ roundId: round.id, action: "voided", detail: `${reason}: stake refunded` });
+          } else if (round.stake.status !== saved.stake.status) {
+            actions.push({ roundId: round.id, action: "refreshed", detail: `stake ${round.stake.status}` });
+          }
+        } else if (phase === "resolving") {
+          const done = await this.resolve(round.id);
+          actions.push({ roundId: round.id, action: "resolved", detail: `${round.outcome}: stake ${done.stake.status}` });
+        } else if (phase === "paying_winnings") {
+          const payout = await this.recheckPayout(round.id);
+          actions.push({ roundId: round.id, action: "payout_rechecked", detail: `winnings ${payout.status}` });
+        }
+      } catch (error) {
+        actions.push({ roundId: saved.id, action: "error", detail: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    return actions;
+  }
+
   /* --------------------------------------------------------------------------------------------------- State */
 
   round(roundId: string): Round {
     const round = this.deps.load().rounds.find((r) => r.id === roundId);
-    if (!round) throw new ArenaError(`No round ${roundId}.`);
+    if (!round) throw new ArenaError(`No round ${roundId}.`, "not_found");
     return round;
   }
 

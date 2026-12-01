@@ -1,0 +1,9 @@
+{
+  "capturedAt": "2026-11-24T14:45:05+00:00",
+  "request": "POST /api/demo/rounds/round-20261124T144504-bd1d05/pay",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "response": {
+    "paymentHash": "0xbd1d055fd6ed334c4e33622c5c1056661fd00c1b2cb59cc079f18c97154fb697",
+    "status": "Created"
+  }
+}

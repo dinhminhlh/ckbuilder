@@ -4,6 +4,10 @@ import { ckb, formatCkb, fromHex, toHex } from "../src/game/amounts";
 import { classifyEntry, findHeldTlc } from "../src/game/entry";
 import { newPreimage, sha256Hash } from "../src/game/preimage";
 import { MOVES, moveFromPreimage, outcome, parseMove, preimageForMove, verifyReveal } from "../src/game/rps";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { withLock } from "../src/game/store";
 import { FiberRpcClient } from "../src/vendor/ckbolt/fiber-rpc.client";
 import { FiberRpcError, FiberRpcTransportError } from "../src/vendor/ckbolt/fiber-rpc.errors";
 
@@ -106,5 +110,20 @@ describe("vendored CKBolt RPC client", () => {
       throw new Error("ECONNREFUSED");
     });
     await assert.rejects(down.request("node_info"), FiberRpcTransportError);
+  });
+});
+
+describe("command lock", () => {
+  it("lets one writer in, refuses a live owner, and takes over a lock whose process is gone", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "rps-lock-")), "cli.lock");
+    await withLock(path, async () => {
+      await assert.rejects(withLock(path, async () => "second"), /Another command is running/);
+    });
+    assert.equal(existsSync(path), false, "released after the work");
+
+    writeFileSync(path, "999999");
+    assert.equal(await withLock(path, async () => "took over", () => false), "took over");
+    writeFileSync(path, "4242");
+    await assert.rejects(withLock(path, async () => "no", () => true), /PID 4242/);
   });
 });

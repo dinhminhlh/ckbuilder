@@ -1,5 +1,9 @@
 import type { FiberRpc, RpcChannel, RpcScript } from "../vendor/ckbolt/fiber-rpc.schemas";
-import { FIBER_CHANNEL_CLOSED_STATE, FIBER_CHANNEL_READY_STATE, FIBER_RPC_METHOD } from "../vendor/ckbolt/fiber-rpc.constants";
+import { FIBER_CHANNEL_CLOSED_STATE, FIBER_CHANNEL_READY_STATE, FIBER_RPC_METHOD, FIBER_TLC_REMOVAL_STATES } from "../vendor/ckbolt/fiber-rpc.constants";
+
+/** A TLC already removed (fnn keeps it listed until the next commitment update) moves no money. */
+const isRemoved = (status: unknown) =>
+  typeof status === "object" && status !== null && Object.values(status).some((v) => FIBER_TLC_REMOVAL_STATES.includes(String(v)));
 import { fromHex, formatCkb, toHex } from "./amounts";
 import { CHANNEL, FIBER_VERSION, NODES, TESTNET_CKB_RPC, TESTNET_GENESIS } from "./config";
 import type { ArenaState } from "./store";
@@ -39,7 +43,8 @@ export const snapshot = (c: RpcChannel) => ({
   remote_balance: formatCkb(fromHex(c.remote_balance)),
   offered_tlc_balance: formatCkb(fromHex(c.offered_tlc_balance)),
   received_tlc_balance: formatCkb(fromHex(c.received_tlc_balance)),
-  pending_tlcs: c.pending_tlcs.length,
+  pending_tlcs: c.pending_tlcs.filter((t) => !isRemoved(t.status)).length,
+  removed_tlcs_awaiting_cleanup: c.pending_tlcs.filter((t) => isRemoved(t.status)).length,
   channel_outpoint: c.channel_outpoint ?? null,
   shutdown_transaction_hash: c.shutdown_transaction_hash ?? null,
 });

@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-11-24T14:45:43+00:00",
+  "request": "POST /api/rounds/round-20261124T144535-e074ba/winnings {invoice: demo player invoice}",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "response": {
+    "id": "round-20261124T144535-e074ba",
+    "createdAt": "2026-11-24T14:45:35.162Z",
+    "phase": "finished",
+    "stake": {
+      "status": "refunded",
+      "amountCKB": "1",
+      "paymentHash": "0xe074ba5c662f3102c36d4a07b9e83fb7d3f265e191a09c65a322b40af5782844",
+      "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkv4zuvteghxkpn5qhd4m8ar8qxaux33fycmv4kxsyge50tn45wzugj9k93s4mykcd85zhkk45ek40pgtqhsvkhlcmu2njqvj79470huwexunq93vquglfz3xs3gpeeg6q7l7e8eu0uudjdwmylrlwu38e8tdqude5jtkjnpaf3kp2s82py0whtefw8duhv6kth2q0gzc5leugpjpp3wvlmjnsesqf2zmwhsesffj5sp9jsppa68fjrehazdx7qmrlyg4ajkzcndaqvqhnfz6f9q23aw4qmqf33yhj37vx2d5usfh5kllzenhmr93wh7nzcz33ddmm4s5a3j96jalc9evq5pxepa3u3ymctj8r6qtj747qpqj0cqf70gtx",
+      "heldAt": "2026-11-24T14:45:35.694Z",
+      "moveDeadline": null,
+      "heldTlcExpiresAt": "2026-11-25T08:45:35.528Z",
+      "resolvedAt": "2026-11-24T14:45:36.047Z"
+    },
+    "playerMove": "rock",
+    "playedAt": "2026-11-24T14:45:36.028Z",
+    "outcome": "win",
+    "payouts": [
+      {
+        "status": "paid",
+        "amountCKB": "1",
+        "feeCKB": "0",
+        "paymentHash": "0xc38bacb81082ee46f3c277286b9901dfb1c6da2818275c04911edeed0680f1b8",
+        "failedError": null,
+        "sentAt": "2026-11-24T14:45:42.000Z",
+        "resolvedAt": "2026-11-24T14:45:43.007Z"
+      }
+    ],
+    "reveal": {
+      "preimage": "0x03d761d111de8e59d7477e6d01b7a61162570f9acfa6540a3f03b12a0d90a7b4",
+      "serverMove": "scissors"
+    }
+  }
+}

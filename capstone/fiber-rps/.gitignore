@@ -1,3 +1,4 @@
 node_modules/
 # Round state holds hold-invoice preimages and operation markers: local only.
 runtime/
+web/dist/

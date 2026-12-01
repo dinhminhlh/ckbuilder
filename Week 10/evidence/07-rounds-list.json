@@ -1,0 +1,246 @@
+{
+  "capturedAt": "2026-11-24T14:46:00+00:00",
+  "request": "GET /api/rounds",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "response": {
+    "rounds": [
+      {
+        "id": "round-20261124T144543-f77127",
+        "createdAt": "2026-11-24T14:45:43.210Z",
+        "phase": "finished",
+        "stake": {
+          "status": "refunded",
+          "amountCKB": "1",
+          "paymentHash": "0xf771277860e7537cfce57ee46c52789b8d05b18f2c30534733d2ceeec6c6100a",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vk60tvlxw8c26gcqmy0xpzpexfkj9na70enwcxa9wwepplq44m0udxxv745jf70dqafpypuupqjwxvxq20ttzr2tds4e5fuqy2r6lfekh5aznhf6l07kx8ndrc9vw4eu3ld0c5pkrg8hz354ac5pp06qd0gfa5zhjsaxlcmr8xrsfc4ulan35wae7p2swa94f2tcfapd4kjxtxxs2vrxef6kvcfdgl9vz9cmp3x25pxj8l3df8807anmr4yuxjm3mvtekl5zgp9sptsq9n5lw0ar4fn7srg87t9revjqdr7w32hepp9qfqy692evwpkqmpmr4dzyfw4ldr40nu6zjg870f79r7ma5gqmyumwahp9lpn0u0y7u9cqnhw0x2",
+          "heldAt": "2026-11-24T14:45:43.719Z",
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-25T04:45:43.559Z",
+          "resolvedAt": "2026-11-24T14:45:44.035Z"
+        },
+        "playerMove": "paper",
+        "playedAt": "2026-11-24T14:45:44.015Z",
+        "outcome": "draw",
+        "payouts": [],
+        "reveal": {
+          "preimage": "0x02193d3eb0bea6f6aeb3681065d78e49768a65e03ac091900269e2219577d52a",
+          "serverMove": "paper"
+        }
+      },
+      {
+        "id": "round-20261124T144535-e074ba",
+        "createdAt": "2026-11-24T14:45:35.162Z",
+        "phase": "finished",
+        "stake": {
+          "status": "refunded",
+          "amountCKB": "1",
+          "paymentHash": "0xe074ba5c662f3102c36d4a07b9e83fb7d3f265e191a09c65a322b40af5782844",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkv4zuvteghxkpn5qhd4m8ar8qxaux33fycmv4kxsyge50tn45wzugj9k93s4mykcd85zhkk45ek40pgtqhsvkhlcmu2njqvj79470huwexunq93vquglfz3xs3gpeeg6q7l7e8eu0uudjdwmylrlwu38e8tdqude5jtkjnpaf3kp2s82py0whtefw8duhv6kth2q0gzc5leugpjpp3wvlmjnsesqf2zmwhsesffj5sp9jsppa68fjrehazdx7qmrlyg4ajkzcndaqvqhnfz6f9q23aw4qmqf33yhj37vx2d5usfh5kllzenhmr93wh7nzcz33ddmm4s5a3j96jalc9evq5pxepa3u3ymctj8r6qtj747qpqj0cqf70gtx",
+          "heldAt": "2026-11-24T14:45:35.694Z",
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-25T08:45:35.528Z",
+          "resolvedAt": "2026-11-24T14:45:36.047Z"
+        },
+        "playerMove": "rock",
+        "playedAt": "2026-11-24T14:45:36.028Z",
+        "outcome": "win",
+        "payouts": [
+          {
+            "status": "paid",
+            "amountCKB": "1",
+            "feeCKB": "0",
+            "paymentHash": "0xc38bacb81082ee46f3c277286b9901dfb1c6da2818275c04911edeed0680f1b8",
+            "failedError": null,
+            "sentAt": "2026-11-24T14:45:42.000Z",
+            "resolvedAt": "2026-11-24T14:45:43.007Z"
+          }
+        ],
+        "reveal": {
+          "preimage": "0x03d761d111de8e59d7477e6d01b7a61162570f9acfa6540a3f03b12a0d90a7b4",
+          "serverMove": "scissors"
+        }
+      },
+      {
+        "id": "round-20261124T144522-fe9f46",
+        "createdAt": "2026-11-24T14:45:22.455Z",
+        "phase": "finished",
+        "stake": {
+          "status": "refunded",
+          "amountCKB": "1",
+          "paymentHash": "0xfe9f46aa8ea49ea8ccd8bd62412356106b666ede71bb64f37fb054c462721b7d",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkcxt97js9y53pnnmsvxzhvt6906yu9skzg7q8utvr6hc5cxmk25j6snq65v2yndxs64w0g9pjn6lckyau3earkydr50t5xqgr9ptkwh6dq273c9365d5f8vgqvsa56898h9dwf79e40c8l4pxamumymjmwnhk2zvflyh9x85ezyne6kuyzsd4vfhf7kcn3zaehy368a82d9fm9gmtsepsyz6g3h05j2uzrfprc0zqnqzps6zdz50kp9580j48872x9v55lf9uzmq3vp72hgjah06h9tmm280escvhtfxd3p0pzlq67dyhccn84qv639z3cf0gyse75xtrqtp68zvqw5e3lhvu03l6u6864ndwec0v2fw75zgqstc2em",
+          "heldAt": "2026-11-24T14:45:22.926Z",
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-25T08:45:22.761Z",
+          "resolvedAt": "2026-11-24T14:45:23.255Z"
+        },
+        "playerMove": "scissors",
+        "playedAt": "2026-11-24T14:45:23.237Z",
+        "outcome": "win",
+        "payouts": [
+          {
+            "status": "paid",
+            "amountCKB": "1",
+            "feeCKB": "0",
+            "paymentHash": "0x805a9a36778b3bb3dcc7513b473ec98c7304dc23facdbdcebc4235cd0d25f0e8",
+            "failedError": null,
+            "sentAt": "2026-11-24T14:45:29.594Z",
+            "resolvedAt": "2026-11-24T14:45:30.604Z"
+          }
+        ],
+        "reveal": {
+          "preimage": "0x026739a4b4f91266613f9136fb6a80c6332eaa14593e420b0d57039963130b25",
+          "serverMove": "paper"
+        }
+      },
+      {
+        "id": "round-20261124T144515-4f4c7f",
+        "createdAt": "2026-11-24T14:45:15.852Z",
+        "phase": "finished",
+        "stake": {
+          "status": "settled",
+          "amountCKB": "1",
+          "paymentHash": "0x4f4c7f6a8c3276c840057617670e42d91ab4449bcb6a3b3eb02c50bbca596228",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vk7ue0g0dxachnwrrrvqclcawdaygkft8yr9w3zxt2scvh3rrkcv0sdljr8768jhd80y5slrzdanq4k0d4a8kstawmd2cawmgkpenm8a0d06rr8msmn5m9k2x6r7p77zpdx03a9v785vwq65fldx8z6f4ylujrdm4nhr0u9spvdwyjj6rcc3tk429v77wrxq6lekgp5lq7eh4la70ce5u67yqazmq8lnmd7axeuyr2yf0hdzah3awkxh20f6nh8kdahnnz5y0emws8vq7xnuyjc5lg4297p4tlcjc6agu5dgmuk2q9aj8ktav4cy3eu88n68efljmvwxgt4sd2ywkp6338eqcdg57z8jw78epz75prtdj7n4khcq5wna58",
+          "heldAt": "2026-11-24T14:45:16.460Z",
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-25T00:45:16.207Z",
+          "resolvedAt": "2026-11-24T14:45:17.808Z"
+        },
+        "playerMove": "paper",
+        "playedAt": "2026-11-24T14:45:16.787Z",
+        "outcome": "lose",
+        "payouts": [],
+        "reveal": {
+          "preimage": "0x03e2cd000fe6875f9e0343a80882d8a00b8f533cfd2b67e1942a3500946fa291",
+          "serverMove": "scissors"
+        }
+      },
+      {
+        "id": "round-20261124T144504-bd1d05",
+        "createdAt": "2026-11-24T14:45:04.950Z",
+        "phase": "finished",
+        "stake": {
+          "status": "settled",
+          "amountCKB": "1",
+          "paymentHash": "0xbd1d055fd6ed334c4e33622c5c1056661fd00c1b2cb59cc079f18c97154fb697",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkvrwtr7tvyzw34yn7v9ngfjzwlam0ldmgcefz8n96dy6wz7gqzcecm4z73cgv96nxc5x2vsysgvkgvpl8ksnx2rzvc2vawegk8h7zgjuu0uhuuz48nq5sn4dl85rggahshs92h5fjxqy2htg7wrrfxx3wlpzag32f69myac62xzlywr0n006l4s33ghqwm96wqjhteqxauflqpn4n0s50x0f9glmrmwgwhphyxfrcz3mqdly9qv66mj99r9f58pqgryvrlm875m30qqc6wnmwu2m8qdmwlrh2fl29nxj666n82tu5w62kpw2pp8xrpfec9hnf55l7rcfrxa4zhzuwlmw9y3kmmyzvfsl8u5zfxer03rk7gf0aqpzuqxfg",
+          "heldAt": "2026-11-24T14:45:05.584Z",
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-25T08:45:05.333Z",
+          "resolvedAt": "2026-11-24T14:45:06.981Z"
+        },
+        "playerMove": "rock",
+        "playedAt": "2026-11-24T14:45:05.958Z",
+        "outcome": "lose",
+        "payouts": [],
+        "reveal": {
+          "preimage": "0x027476464c0357a0b5d8bd55e6acf61e804a7deb2d2a32c59013451d1d988f95",
+          "serverMove": "paper"
+        }
+      },
+      {
+        "id": "round-20261124T122040-d60603",
+        "createdAt": "2026-11-24T12:20:40.259Z",
+        "phase": "finished",
+        "stake": {
+          "status": "refunded",
+          "amountCKB": "1",
+          "paymentHash": "0xd6060374f11323cc839da954df7fccc9dfd4dbdcdfd8914dbf979bdac9e16809",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkulk7fp8f2s658vtsvpepmc2uga27z6uyjdfp35su3j38qzl2mcdsvdp85c5mjtkte0y9n6849j9xtsvgh2l8n64yn4nldj09f6fg2rjk888hk2nfqrvcdm0aczsu77jjfj4c0knmasp7lk23u5qq2ps07q28n58s39e8eayjv3mp5f7mtlwh7dzyd2mggqs3wt4etcljzcpdagp5086z4plqqga6dnkj6drpwu8me23868n358n5v2785hv9a0qmp8vyurl2dtwqz3r8z2pauvtsh6tz4wv3mnn9rmc6yjlha7jg42lss4gl5k0enkms59r09n9uz9ujqnxl6q8lwj9lrur9t3e4spd9l0r4deqlxmpgf6qqc6hcwp",
+          "heldAt": null,
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-24T22:20:41.341Z",
+          "resolvedAt": "2026-11-24T12:20:47.784Z"
+        },
+        "playerMove": "rock",
+        "playedAt": "2026-11-24T12:20:46.575Z",
+        "outcome": "win",
+        "payouts": [
+          {
+            "status": "paid",
+            "amountCKB": "1",
+            "feeCKB": "0",
+            "paymentHash": "0x3749610598c142b11989f4e6981cae3f1f0b1427d9a7f39584e33fd9804e1338",
+            "failedError": null,
+            "sentAt": "2026-11-24T12:20:47.792Z",
+            "resolvedAt": "2026-11-24T12:20:48.800Z"
+          }
+        ],
+        "reveal": {
+          "preimage": "0x03850019137927050a682349dc18701e3f6d8c03444689c4ad06ed9f62133972",
+          "serverMove": "scissors"
+        }
+      },
+      {
+        "id": "round-20261124T122030-af2e39",
+        "createdAt": "2026-11-24T12:20:30.595Z",
+        "phase": "finished",
+        "stake": {
+          "status": "refunded",
+          "amountCKB": "1",
+          "paymentHash": "0xaf2e396fd47021eb745c93200e3dc458551675bbbb6e012a75526e9305566cac",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vhyac3mjewvyjgwchzc2ljp3s08hs3z5cw9wcjwn6ywfkev4xm43c0mntk85tfenthvfrdnw0gnfn8c57xdrsj8f8d85g59wjkallqmemvluks7jj0td5wylnc8n7g4jwqljyvclwkge7zwa08lz03sua8laxc2arq435dlf958ywlgmhh0hvexcjajqk3485wz73z2ut4ldgft7f0msj4r3uhchrx0y396axj50eqfhlharqa6ue2s8xmz6yxewatffh68dhe30q0tf9k2vldet7r40xjg00lxcr7gkajj2wytlvvlnjfn9dkwscre0ndzl80q7l6fdfuq7nc2q9fzmqqxjlzsjhpywpzw2qeq6n7mmn73spmm9wp6",
+          "heldAt": null,
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-25T06:20:31.810Z",
+          "resolvedAt": "2026-11-24T12:20:38.408Z"
+        },
+        "playerMove": "rock",
+        "playedAt": "2026-11-24T12:20:37.162Z",
+        "outcome": "draw",
+        "payouts": [],
+        "reveal": {
+          "preimage": "0x01760753886740b99ccc4420800da5ec6107d06173977d744a90c9200c22b446",
+          "serverMove": "rock"
+        }
+      },
+      {
+        "id": "round-20261124T122020-94bb33",
+        "createdAt": "2026-11-24T12:20:20.156Z",
+        "phase": "finished",
+        "stake": {
+          "status": "settled",
+          "amountCKB": "1",
+          "paymentHash": "0x94bb3325790fb95ce86ec68216ee87b0e901e5c019cf7d2b0c0c115350a63265",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkv9g94l4l8ullncs2j9fv9xansnjcwgs9kaenu3q0yvwynn5467g2sqmhdg0zszqhh3ycjh8rdazcaxz6t6mgenz5zhar7upuca57ennyrve05ej3n98cdqju7y8adqrra0qus0aue0w3hyy685u3pqpacrwpj5zvq5245lkldd50szhesjn6m9suhzkher6r35ynxq4q6eqsnuqpf8u4avqhrmjqtmggtlvd2rq7c42azhp6felpl27c4dn7ju76fp4n7scc7g9qdc27cw0rllsnaen6s477wg60uv0jwm305d4m2clquq7g38ngye53pmlg3hfg768dkf9uvxlagndm876zwgwnu4fvzaqpemykkfx6ufcq8ete25",
+          "heldAt": null,
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-24T22:20:21.249Z",
+          "resolvedAt": "2026-11-24T12:20:28.790Z"
+        },
+        "playerMove": "paper",
+        "playedAt": "2026-11-24T12:20:26.502Z",
+        "outcome": "lose",
+        "payouts": [],
+        "reveal": {
+          "preimage": "0x033db5275afc9366c7cc17d2400687254bab2d6a1248afe12e37bb61ef52743a",
+          "serverMove": "scissors"
+        }
+      },
+      {
+        "id": "round-20261124T122008-9b678c",
+        "createdAt": "2026-11-24T12:20:08.616Z",
+        "phase": "finished",
+        "stake": {
+          "status": "settled",
+          "amountCKB": "1",
+          "paymentHash": "0x9b678c0c053c9e3ef2a2e715281101dc8f68cee218033e1fcdf9f9b631c41fd9",
+          "invoice": "fibt1000000001puy0wz86v4jgfw0pnm6vkf4qjxxm9utn7tqk2fp27z55chfmkc7rk5kjg6k2ghvm7d5vw3l9xp956f4w8w0dnjuj223mvxjrkfpxz7m336je5kthvaj6uv8wxzf5pdj0z993lxgm2zcw0500kj2kwd39nxlh365yqfvgf4cwgar87qsk0h2y98hzp74fgckt8wc585cpvn89d0qn26qvfcpnrylfzxxjnwu4m99zduw9ljz84wvc4pvkrezr3pltdnlvq8p2p6epncypjtmn0k7z8lkkw8ut28ph55876xafgfpckqsnur5zrkaphm8d9qjvu78cfseugjqkvulz3ky4cyz0eq0xe653luvt4kcschdrlsq5kny2354jh5gnq5r07qwgqdemnxa",
+          "heldAt": null,
+          "moveDeadline": null,
+          "heldTlcExpiresAt": "2026-11-24T22:20:09.658Z",
+          "resolvedAt": "2026-11-24T12:20:18.342Z"
+        },
+        "playerMove": "paper",
+        "playedAt": "2026-11-24T12:20:16.030Z",
+        "outcome": "lose",
+        "payouts": [],
+        "reveal": {
+          "preimage": "0x03477d01c05ef246b5313ce1fb83930dbc0c95712d8763271e70a1cd107b5681",
+          "serverMove": "scissors"
+        }
+      }
+    ]
+  }
+}
