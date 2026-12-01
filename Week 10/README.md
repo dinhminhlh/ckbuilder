@@ -1,7 +1,7 @@
 # CKB Weekly Report - Week 10
 
-**Planned period:** 1-7 December 2026
-**Work completed:** 24 November 2026, ahead of the plan
+**Planned period:** 1 December 2026
+**Work completed:** 1 December 2026, ahead of the plan
 **Report published:** 1 December 2026
 
 ---
