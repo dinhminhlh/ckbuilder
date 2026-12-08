@@ -211,9 +211,44 @@ describe("opening rounds", () => {
     for (let i = 0; i < GAME.maxOpenRounds; i++) await arena.createRound();
     await assert.rejects(arena.createRound(), (e: unknown) => e instanceof ArenaError && e.code === "busy");
   });
+
+  it("does not let unclaimed wins fill the open-round limit, but still reserves their winnings", async () => {
+    const { node, arena } = setup("scissors");
+    for (let i = 0; i < GAME.maxOpenRounds; i++) {
+      const round = await arena.createRound();
+      node.holdTlc(round.stake.paymentHash, NOW + 6 * HOUR);
+      await arena.play(round.id, "rock");
+      assert.equal(phaseOf(await arena.resolve(round.id)), "awaiting_winnings_invoice");
+    }
+    node.localBalance = BigInt(GAME.maxOpenRounds) * GAME.winnings;
+    await assert.rejects(arena.createRound(), (e: unknown) => e instanceof ArenaError && e.code === "liquidity");
+    node.localBalance += GAME.winnings;
+    await arena.createRound();
+  });
 });
 
 describe("sweeping unfinished rounds", () => {
+  it("takes no move after the move deadline, even before the sweeper has run", async () => {
+    const { arena, round, clock } = await heldWithClock();
+    await arena.refreshStake(round.id);
+    clock.advance(GAME.moveTimeoutMs);
+    await assert.rejects(arena.play(round.id, "paper"), /time to move is over/);
+    assert.equal(arena.round(round.id).playerMove, undefined);
+    await arena.sweep();
+    assert.equal(phaseOf(arena.round(round.id)), "voided");
+  });
+
+  it("finishes a won or drawn round whose TLC vanished after the move", async () => {
+    for (const [move, phase] of [["paper", "awaiting_winnings_invoice"], ["rock", "finished"]] as const) {
+      const { node, arena, round } = await held("rock");
+      await arena.play(round.id, move);
+      node.dropTlc(round.stake.paymentHash);
+      await arena.sweep();
+      assert.equal(phaseOf(arena.round(round.id)), phase);
+      assert.equal(node.count("settle_invoice"), 0);
+    }
+  });
+
   it("refunds a held stake when the player does not move in time", async () => {
     const { node, arena, round, clock } = await heldWithClock();
     await arena.sweep();

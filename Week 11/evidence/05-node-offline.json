@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2026-11-24T14:47:20+00:00",
+  "setup": "A second API instance (port 3011) whose server-node RPC port is 8299, where no node listens. The real nodes were not stopped.",
+  "source": "game API on loopback",
+  "info": {
+    "request": "GET /api/info",
+    "httpStatus": 200,
+    "response": {
+      "game": {
+        "network": "CKB Testnet",
+        "currency": "Fibt",
+        "fiberVersion": "0.9.1",
+        "stakeCKB": "1",
+        "winningsCKB": "1",
+        "moveTimeoutSeconds": 600,
+        "maxOpenRounds": 3,
+        "demoPlayer": false
+      },
+      "serverNode": {
+        "online": false,
+        "error": "The game server's Fiber node did not answer (The Fiber node did not answer node_info (network): fetch failed: connect ECONNREFUSED 127.0.0.1:8299. The outcome is unknown; re-read state before retrying.)."
+      }
+    }
+  },
+  "newRound": {
+    "request": "POST /api/rounds",
+    "httpStatus": 503,
+    "response": {
+      "error": "The game server's Fiber node did not answer (The Fiber node did not answer list_channels (network): fetch failed: connect ECONNREFUSED 127.0.0.1:8299. The outcome is unknown; re-read state before retrying.).",
+      "code": "node_unreachable"
+    }
+  }
+}

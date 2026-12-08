@@ -18,10 +18,10 @@ An error has the form `{ "error": "<message>", "code": "<code>" }`:
 |---|---|---|
 | 400 | `request` | Invalid body, for example an unknown move |
 | 404 | `not_found` or `request` | Unknown round, unknown endpoint, or demo player disabled |
-| 409 | `rule` | A game rule refuses the action, for example a move before the stake is held, a second move, or winnings for a round that was not won |
+| 409 | `rule` | A game rule refuses the action, for example a move before the stake is held, a second move, a move after `moveDeadline`, or winnings for a round that was not won |
 | 415 / 421 | `request` | Not JSON / unexpected `Host` |
 | 423 | `internal` | Another command, such as the CLI, holds the lock; try again shortly |
-| 429 | `busy` | Too many rounds are open |
+| 429 | `busy` | 3 rounds are in `awaiting_payment`, `awaiting_move` or `resolving` |
 | 502 | `node_refused` | The Fiber node refused the call |
 | 503 | `node_unreachable` | The game server's Fiber node did not answer |
 | 503 | `liquidity` | The server could not pay the winnings of a new round |
@@ -67,7 +67,7 @@ Phases:
 | `finished` | Lost, drew, or won and paid |
 | `voided` | No move: the stake was refunded |
 | `expired` | Nobody paid the stake in time |
-| `needs_attention` | The held TLC disappeared before settling: an operator must look |
+| `needs_attention` | The held TLC disappeared. With no move, the sweeper voids the round; with a lost round, the stake can no longer be settled and an operator must look |
 
 ## Endpoints
 

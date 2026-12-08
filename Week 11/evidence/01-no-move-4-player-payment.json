@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-11-24T14:56:40+00:00",
+  "request": "player node (8227) get_payment for the voided stake",
+  "source": "live fnn RPC, CKB Testnet",
+  "result": {
+    "payment_hash": "0x9c9910989c50040399f8c6aa2afff526d830733db21405be4406ece0f7ff311a",
+    "status": "Failed",
+    "failed_error": "InvoiceCancelled",
+    "fee": "0x0"
+  }
+}

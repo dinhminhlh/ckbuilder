@@ -148,12 +148,14 @@ Money:
   - the invoice must be exactly 1 CKB, on Testnet (`Fibt`), with a payment hash not used before;
   - an unanswered send is only re-read with `get_payment`, never sent again by itself.
 - **Liquidity:** a new round is refused unless the server's channels can pay the winnings of every round that may
-  still win, plus the new one. At most 3 rounds are open at once.
+  still win, plus the new one. At most 3 rounds may have an undecided stake
+  at once; unclaimed wins do not count toward this limit, but their winnings stay reserved.
 
 Time:
 
-- **Hold timing:** no move is accepted when less than 3 h 10 min remain before fnn would fail the held stake.
-- **Move timeout:** a held stake with no move after 10 minutes is refunded.
+- **Hold timing:** no move is accepted when less than 3 h 10 min remain before the held TLC's expiry, about 30 minutes
+  before fnn would fail it.
+- **Move timeout:** after 10 minutes a held stake takes no move any more, and the next sweep refunds it.
 - **Won rounds:** the stake is refunded at once, so it never waits on the player's invoice.
 
 Recovery: every 30 seconds, and once at start-up, the server sweeps unfinished rounds. A sweep:

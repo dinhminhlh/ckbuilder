@@ -1,0 +1,9 @@
+{"at":"2026-11-24T14:44:50.413Z","event":"started","api":"http://127.0.0.1:3010","serverNode":"127.0.0.1:8237","demoPlayer":true}
+{"at":"2026-11-24T14:47:01.301Z","event":"started","api":"http://127.0.0.1:3010","serverNode":"127.0.0.1:8237","demoPlayer":true}
+{"at":"2026-11-24T14:47:02.380Z","event":"sweep","reason":"start-up","roundId":"round-20261124T144634-03c0b9","action":"resolved","detail":"lose: stake settled"}
+{"at":"2026-11-24T14:47:12.757Z","event":"started","api":"http://127.0.0.1:3011","serverNode":"127.0.0.1:8299","demoPlayer":false}
+{"at":"2026-11-24T14:47:12.778Z","event":"sweep","reason":"start-up","roundId":"round-20261124T144602-9c9910","action":"error","detail":"The Fiber node did not answer get_invoice (network): fetch failed: connect ECONNREFUSED 127.0.0.1:8299. The outcome is unknown; re-read state before retrying."}
+{"at":"2026-11-24T14:47:12.778Z","event":"sweep","reason":"start-up","roundId":"round-20261124T144607-4a0406","action":"error","detail":"The Fiber node did not answer get_invoice (network): fetch failed: connect ECONNREFUSED 127.0.0.1:8299. The outcome is unknown; re-read state before retrying."}
+{"at":"2026-11-24T14:48:30.993Z","event":"started","api":"http://127.0.0.1:3010","serverNode":"127.0.0.1:8237","demoPlayer":true}
+{"at":"2026-11-24T14:56:31.142Z","event":"sweep","reason":"interval","roundId":"round-20261124T144602-9c9910","action":"voided","detail":"no move within the time limit: stake refunded"}
+{"at":"2026-11-24T15:01:31.180Z","event":"sweep","reason":"interval","roundId":"round-20261124T144607-4a0406","action":"refreshed","detail":"stake expired"}

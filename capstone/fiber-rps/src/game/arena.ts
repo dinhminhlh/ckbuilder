@@ -4,7 +4,7 @@ import { FiberRpcError, FiberRpcTransportError, isFiberRpcErrorMatching } from "
 import { fromHex, toHex } from "./amounts";
 import { GAME, TESTNET_CURRENCY } from "./config";
 import { canAcceptMove, canRefund, canSettle, classifyEntry, findHeldTlc, isFinal } from "./entry";
-import { isClosed, mayOweWinnings, phaseOf } from "./phase";
+import { isClosed, mayOweWinnings, occupiesSlot, phaseOf } from "./phase";
 import { sha256Hash } from "./preimage";
 import { moveFromPreimage, outcome, preimageForMove, randomMove, type Move } from "./rps";
 import type { ArenaState, Payout, Round, StakeStatus } from "./store";
@@ -110,13 +110,14 @@ export class Arena {
   }
 
   /**
-   * Refuses a new round when too many are unfinished, or when the server could not pay the winnings of every round
+   * Refuses a new round when too many stakes are undecided, or when the server could not pay the winnings of every round
    * that may still win, including the new one.
    */
   async checkCanOpenRound(): Promise<{ spendable: bigint; owed: bigint }> {
     const open = this.deps.load().rounds.filter((r) => !isClosed(phaseOf(r)));
-    if (open.length >= this.game.maxOpenRounds) {
-      throw new ArenaError(`${open.length} rounds are still open (limit ${this.game.maxOpenRounds}). Finish them first.`, "busy");
+    const active = open.filter((r) => occupiesSlot(phaseOf(r))).length;
+    if (active >= this.game.maxOpenRounds) {
+      throw new ArenaError(`${active} rounds are still open (limit ${this.game.maxOpenRounds}). Finish them first.`, "busy");
     }
     const { channels } = await this.deps.server.request(FIBER_RPC_METHOD.LIST_CHANNELS, {});
     const spendable = channels
@@ -157,6 +158,9 @@ export class Arena {
     const round = await this.refreshStake(roundId);
     if (round.playerMove) throw new ArenaError(`This round already has the move ${round.playerMove}.`);
     if (!canAcceptMove(round.stake.status)) throw new ArenaError(`No move while the stake is ${round.stake.status}.`);
+    if (round.stake.heldAt && this.now() - Date.parse(round.stake.heldAt) >= this.game.moveTimeoutMs) {
+      throw new ArenaError("The time to move is over; the stake will be refunded.");
+    }
     const serverMove = moveFromPreimage(this.preimage(round));
     return this.update(roundId, (r) => {
       r.playerMove = move;

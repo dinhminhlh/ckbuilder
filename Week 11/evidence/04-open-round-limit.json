@@ -1,0 +1,10 @@
+{
+  "capturedAt": "2026-11-24T14:46:35+00:00",
+  "request": "POST /api/rounds (a 4th open round)",
+  "source": "game API on loopback, live CKB Testnet nodes",
+  "httpStatus": 429,
+  "response": {
+    "error": "3 rounds are still open (limit 3). Finish them first.",
+    "code": "busy"
+  }
+}

@@ -34,9 +34,9 @@ export const GAME = {
   /** Two nodes on one direct channel: no routing fee. */
   maxRoutingFee: 0n,
   rpcTimeoutMs: 15_000,
-  /** A held stake with no move after this long is refunded by the sweeper. */
+  /** After this long a held stake takes no move any more, and the sweeper refunds it. */
   moveTimeoutMs: 10 * MINUTE,
-  /** Rounds not yet finished at the same time: each one may need the winnings, so this bounds the liquidity at risk. */
+  /** Rounds with an undecided stake at the same time. Unclaimed winnings are covered by the liquidity check instead. */
   maxOpenRounds: 3,
   /** How often the API server sweeps unfinished rounds (also once at start-up). */
   sweepIntervalMs: 30_000,

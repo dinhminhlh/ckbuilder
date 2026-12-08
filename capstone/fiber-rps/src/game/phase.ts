@@ -14,11 +14,12 @@ export type Phase =
   | "finished" // lost, drew, or won and was paid
   | "voided" // no move: stake refunded
   | "expired" // nobody paid the stake in time
-  | "needs_attention"; // the held TLC disappeared before the round was settled: an operator must look
+  | "needs_attention"; // the held TLC disappeared before a move or before a lost stake was settled
 
 export function phaseOf(round: Round): Phase {
   const stake = round.stake.status;
-  if (stake === "tlc_missing") return "needs_attention";
+  // A won or drawn stake goes back anyway, so a vanished TLC does not stop the round: the refund can still complete.
+  if (stake === "tlc_missing") return round.outcome === "win" || round.outcome === "draw" ? "resolving" : "needs_attention";
   if (!round.playerMove) {
     if (stake === "awaiting_payment") return "awaiting_payment";
     if (stake === "held" || stake === "held_expiring") return "awaiting_move";
@@ -36,6 +37,12 @@ export function phaseOf(round: Round): Phase {
 
 /** No further action, by anyone, can change the round. */
 export const isClosed = (phase: Phase): boolean => phase === "finished" || phase === "voided" || phase === "expired";
+
+/**
+ * Counts toward the open-round limit: the stake is not decided yet. A won round waiting for the player's invoice does
+ * not count, or players who never claim would block the game; its winnings stay reserved by `mayOweWinnings`.
+ */
+export const occupiesSlot = (phase: Phase): boolean => phase === "awaiting_payment" || phase === "awaiting_move" || phase === "resolving";
 
 /** Winnings the server may still have to pay for this round. */
 export const mayOweWinnings = (round: Round): boolean => {
